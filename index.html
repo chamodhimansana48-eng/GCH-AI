@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GCH AI — පාසල් අධ්‍යාපන සහායක</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="ambient-glow glow-cyan"></div>
+  <div class="ambient-glow glow-magenta"></div>
+
+  <!-- AUTH SCREEN (Login / Register) -->
+  <div id="authScreen" class="auth-wrapper">
+    <div class="panel auth-card">
+      <div class="brand center-brand">
+        <div class="brand-dot"></div>
+        <h1>GCH AI</h1>
+      </div>
+      <p class="subtitle center-text">පාසල් අධ්‍යාපන AI සහායක — පිවිසීම</p>
+
+      <div class="auth-tabs">
+        <button id="loginTabBtn" class="tab-btn active" type="button">Login (පිවිසෙන්න)</button>
+        <button id="registerTabBtn" class="tab-btn" type="button">Register (ලියාපදිංචි වන්න)</button>
+      </div>
+
+      <form id="authForm" class="auth-form">
+        <label>Gmail ලිපිනය</label>
+        <input id="authEmail" type="email" placeholder="example@gmail.com" required />
+
+        <label>Password (මුරපදය)</label>
+        <input id="authPassword" type="password" placeholder="••••••••" minlength="6" required />
+
+        <p id="authError" class="error-text hidden"></p>
+        <button id="authSubmitBtn" type="submit" class="btn-send full-btn">Login වන්න</button>
+      </form>
+      <p class="hint-text">සටහන: අධ්‍යාපනයට නොගැළපෙන ප්‍රශ්න ඇසුවහොත් ඔබේ Gmail ගිණුම ස්වයංක්‍රීයව Block වේ.</p>
+    </div>
+  </div>
+
+  <!-- BLOCKED SCREEN -->
+  <div id="blockedScreen" class="auth-wrapper hidden">
+    <div class="panel auth-card blocked-card">
+      <h2 class="blocked-title">🚫 ගිණුම අවහිර කර ඇත (Account Blocked)</h2>
+      <p id="blockedEmailLabel" class="subtitle"></p>
+      <p class="blocked-desc">
+        ඔබ විසින් GCH AI පාසල් අධ්‍යාපන පද්ධතියට නොගැළපෙන ප්‍රශ්නයක් යොමු කර ඇති බැවින් මෙම Gmail ගිණුම තවදුරටත් භාවිතා කළ නොහැක.
+      </p>
+      <button id="switchAccountBtn" class="btn-reset full-btn" type="button">වෙනත් Gmail ගිණුමකින් පිවිසෙන්න</button>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="mainApp" class="app-layout hidden">
+    <!-- Sidebar: Past Chats History -->
+    <aside class="sidebar panel">
+      <div class="sidebar-top">
+        <h3>පෙර සංවාද (History)</h3>
+        <button id="newChatBtn" class="btn-new-chat" type="button">+ අලුත් Chat එකක්</button>
+      </div>
+      <div id="historyList" class="history-list"></div>
+      <div class="sidebar-footer">
+        <span id="userEmailBadge" class="user-email"></span>
+        <button id="logoutBtn" class="btn-reset small-btn" type="button">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-dot"></div>
+          <div>
+            <h1>GCH AI</h1>
+            <p class="subtitle">6 සිට 12 ශ්‍රේණිය දක්වා පාසල් අධ්‍යාපන සහායක</p>
+          </div>
+        </div>
+        <button id="resetBtn" class="btn-reset" type="button">AC • මුලට</button>
+      </header>
+
+      <!-- පියවර 1: වසර තෝරාගැනීම -->
+      <section id="gradeStep" class="panel">
+        <div class="panel-header">
+          <span class="step-tag">01</span>
+          <h2>ඔබේ වසර (Grade) තෝරන්න</h2>
+        </div>
+        <div id="gradeGrid" class="grid-buttons"></div>
+      </section>
+
+      <!-- පියවර 2: විෂය තෝරාගැනීම -->
+      <section id="subjectStep" class="panel hidden">
+        <div class="panel-header">
+          <span class="step-tag">02</span>
+          <h2><span id="selectedGradeLabel"></span> — විෂය තෝරන්න</h2>
+        </div>
+        <div id="subjectGrid" class="grid-buttons"></div>
+
+        <div id="sinhalaExtras" class="extras-box hidden">
+          <span class="extras-label">සිංහල විශේෂ විකල්ප:</span>
+          <div class="chip-row">
+            <button class="chip-btn" data-prompt="මට සිංහල රචනාවක් ලියා දෙන්න. මාතෘකාව: " type="button">රචනා</button>
+            <button class="chip-btn" data-prompt="මට සිංහල විචාරයක් (පද්‍ය හෝ ගද්‍ය) ලියා දෙන්න. මාතෘකාව: " type="button">විචාර</button>
+            <button class="chip-btn" data-prompt="මට සිංහල සාරාංශයක් / විවරණයක් ලියා දෙන්න: " type="button">සාරාංශ / විවරණ</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- පියවර 3: Chat & Quick Actions -->
+      <section id="chatStep" class="panel chat-panel hidden">
+        <div class="display-screen">
+          <div class="screen-top">
+            <span id="activeContextBadge" class="badge"></span>
+            <span class="status-pill">ONLINE</span>
+          </div>
+          <div id="chatBox" class="chat-box"></div>
+        </div>
+
+        <div class="quick-actions">
+          <button class="quick-btn" data-mode="short_note" data-text="මෙම මාතෘකාව ගැන කෙටි සටහනක් හදන්න." type="button">
+            කෙටි සටහනක් හදන්න
+          </button>
+          <button class="quick-btn" data-mode="step_by_step" data-text="මෙම ගණන / ගැටලුව පියවරෙන් පියවර හදලා දෙන්න." type="button">
+            ගණනක් පියවරෙන් පියවර හදලා දෙන්න
+          </button>
+          <button class="quick-btn" data-mode="quiz_5" data-text="මෙම විෂයෙන්/මාතෘකාවෙන් ප්‍රශ්න 5ක Quiz එකක් අහන්න." type="button">
+            ප්‍රශ්න 5ක Quiz එකක් අහන්න
+          </button>
+        </div>
+
+        <form id="chatForm" class="chat-form">
+          <input
+            id="userInput"
+            type="text"
+            placeholder="ප්‍රශ්නය සිංහලෙන්, Singlish වලින් හෝ English වලින් ලියන්න..."
+            autocomplete="off"
+            required
+          />
+          <button type="submit" class="btn-send">යවන්න</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

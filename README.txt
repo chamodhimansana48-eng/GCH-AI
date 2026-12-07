@@ -1,4 +1,4 @@
-GCH AI v2 - Gmail Auth, Auto-Block & Chat History
+GCH AI v3 - Updated to gemini-3.5-flash-lite
 
 1. Extract this ZIP file.
 2. Upload all files (including the 'api' folder) to your GitHub repository.

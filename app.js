@@ -8,7 +8,6 @@ const SUBJECTS_BY_GRADE = {
   "12 ශ්‍රේණිය": ["සිංහල", "English", "Combined Maths", "Physics", "Chemistry", "Biology", "ICT", "Economics", "Accounting", "Political Science"]
 };
 
-// Local bad-word quick filter + AI-side moderation
 const BLOCKED_KEYWORDS = [
   "sex", "porn", "nude", "xxx", "fuck", "bitch", "asshole",
   "හුත්", "පක", "කැරි", "වේස", "අසභ්‍ය"
@@ -22,7 +21,6 @@ let selectedSubject = "";
 let currentMode = "normal";
 let chatHistory = [];
 
-// Elements
 const authScreen = document.getElementById("authScreen");
 const blockedScreen = document.getElementById("blockedScreen");
 const mainApp = document.getElementById("mainApp");
@@ -424,7 +422,6 @@ document.querySelectorAll(".chip-btn").forEach((btn) => {
 
 resetBtn.addEventListener("click", resetWorkspace);
 
-// Auto-login if session active
 const savedUser = localStorage.getItem("gch_ai_active_user");
 if (savedUser) {
   enterApp(savedUser);

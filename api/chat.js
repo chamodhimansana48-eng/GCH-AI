@@ -3,9 +3,15 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    return res.status(500).json({ error: "GEMINI_API_KEY missing in Vercel Environment Variables" });
+  // Primary + Backup API Keys list එක
+  const apiKeys = [
+    process.env.GEMINI_API_KEY,
+    process.env.GEMINI_API_KEY_2,
+    process.env.GEMINI_API_KEY_3
+  ].filter(Boolean);
+
+  if (apiKeys.length === 0) {
+    return res.status(500).json({ error: "API Keys missing in Vercel Environment Variables" });
   }
 
   try {
@@ -39,43 +45,51 @@ export default async function handler(req, res) {
       }
     ];
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          system_instruction: {
-            parts: [{ text: systemInstruction }]
-          },
-          contents,
-          generationConfig: {
-            temperature: 0.6,
-            maxOutputTokens: 1200
-          }
-        })
+    let lastError = "Gemini API error";
+
+    // එකින් එක API Key try කරන loop එක
+    for (const key of apiKeys) {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${key}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            system_instruction: {
+              parts: [{ text: systemInstruction }]
+            },
+            contents,
+            generationConfig: {
+              temperature: 0.6,
+              maxOutputTokens: 1200
+            }
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok) {
+        const reply =
+          data?.candidates?.[0]?.content?.parts
+            ?.map((p) => p.text)
+            .filter(Boolean)
+            .join("\n") || "උත්තරයක් ලබාගැනීමට නොහැකි විය.";
+
+        if (reply.includes("[BLOCK_USER]")) {
+          return res.status(200).json({ blocked: true });
+        }
+
+        return res.status(200).json({ reply, blocked: false });
       }
-    );
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      return res.status(response.status).json({
-        error: data?.error?.message || "Gemini API error"
-      });
+      // Limit (429) හෝ වෙනත් key error එකක් නම් ඊළඟ backup key එකට යනවා
+      lastError = data?.error?.message || `Error ${response.status}`;
     }
 
-    const reply =
-      data?.candidates?.[0]?.content?.parts
-        ?.map((p) => p.text)
-        .filter(Boolean)
-        .join("\n") || "උත්තරයක් ලබාගැනීමට නොහැකි විය.";
-
-    if (reply.includes("[BLOCK_USER]")) {
-      return res.status(200).json({ blocked: true });
-    }
-
-    return res.status(200).json({ reply, blocked: false });
+    return res.status(429).json({
+      error: `සියලුම API Keys සීමාව ඉක්මවා ඇත: ${lastError}`
+    });
   } catch (err) {
     return res.status(500).json({ error: err.message || "Server error" });
   }
